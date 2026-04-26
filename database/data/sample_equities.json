@@ -1,0 +1,20 @@
+[
+    {"quote_id": "7203.jp", "symbol": "7203", "name": "トヨタ自動車"},
+    {"quote_id": "6758.jp", "symbol": "6758", "name": "ソニーグループ"},
+    {"quote_id": "9984.jp", "symbol": "9984", "name": "ソフトバンクグループ"},
+    {"quote_id": "6861.jp", "symbol": "6861", "name": "キーエンス"},
+    {"quote_id": "8306.jp", "symbol": "8306", "name": "三菱UFJフィナンシャル・グループ"},
+    {"quote_id": "9432.jp", "symbol": "9432", "name": "日本電信電話"},
+    {"quote_id": "8035.jp", "symbol": "8035", "name": "東京エレクトロン"},
+    {"quote_id": "4063.jp", "symbol": "4063", "name": "信越化学工業"},
+    {"quote_id": "6098.jp", "symbol": "6098", "name": "リクルートホールディングス"},
+    {"quote_id": "4519.jp", "symbol": "4519", "name": "中外製薬"},
+    {"quote_id": "7267.jp", "symbol": "7267", "name": "本田技研工業"},
+    {"quote_id": "7741.jp", "symbol": "7741", "name": "HOYA"},
+    {"quote_id": "8058.jp", "symbol": "8058", "name": "三菱商事"},
+    {"quote_id": "6501.jp", "symbol": "6501", "name": "日立製作所"},
+    {"quote_id": "6954.jp", "symbol": "6954", "name": "ファナック"},
+    {"quote_id": "aapl.us", "symbol": "AAPL", "name": "Apple Inc."},
+    {"quote_id": "msft.us", "symbol": "MSFT", "name": "Microsoft Corporation"},
+    {"quote_id": "googl.us", "symbol": "GOOGL", "name": "Alphabet Inc. Class A"}
+]

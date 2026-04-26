@@ -1,0 +1,89 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - master
+      - '*.x'
+  pull_request:
+  schedule:
+    - cron: '0 0 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: true
+      matrix:
+        php: [8.2, 8.3, 8.4]
+
+    name: PHP ${{ matrix.php }}
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          # ephemeral ランナー内部でしか使わないスーパーユーザーのパスワード。
+          # 平文ベタ書きを避けるため、CI 実行ごとに変化する github.run_id をパスワードに用いる。
+          # ジョブ外には公開されない（services はジョブローカル）。
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pgsql, pdo_pgsql
+          coverage: none
+
+      - name: Generate ephemeral CI DB passwords
+        # アプリ用ロールのパスワードはジョブ起動後にランダム生成し、$GITHUB_ENV で後続ステップに受け渡す。
+        # ソースコード・履歴・プルリクエスト差分のいずれにも平文パスワードが残らない。
+        run: |
+          echo "CI_APP_DB_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Provision app role and testing database
+        env:
+          PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          psql -h 127.0.0.1 -U postgres -d postgres \
+            -c "CREATE ROLE stockapp_app WITH LOGIN PASSWORD '${CI_APP_DB_PASSWORD}' NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT;"
+          psql -h 127.0.0.1 -U postgres -d postgres \
+            -c "CREATE DATABASE stockapp_testing OWNER stockapp_app;"
+          psql -h 127.0.0.1 -U postgres -d stockapp_testing \
+            -c "ALTER SCHEMA public OWNER TO stockapp_app;"
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Copy environment file
+        run: cp .env.example .env
+
+      - name: Generate app key
+        run: php artisan key:generate
+
+      - name: Execute tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: stockapp_testing
+          DB_USERNAME: stockapp_app
+          DB_PASSWORD: ${{ env.CI_APP_DB_PASSWORD }}
+        run: php artisan test
